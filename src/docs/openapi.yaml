@@ -1,0 +1,145 @@
+openapi: 3.0.3
+info:
+  title: Disaster Response Coordination Platform
+  version: 1.0.0
+  description: >
+    Backend API for creating disaster incidents, resolving their locations,
+    finding nearby resources, and retrieving community reports.
+servers:
+  - url: http://localhost:3000
+paths:
+  /auth/login:
+    post:
+      summary: Mock login - issues a JWT for a known mock user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  enum: [admin, contributor]
+      responses:
+        "200":
+          description: Token issued
+        "400":
+          description: Unknown username
+  /disasters:
+    get:
+      summary: List disasters (filter by tag/status)
+      parameters:
+        - in: query
+          name: tag
+          schema: { type: string }
+        - in: query
+          name: status
+          schema: { type: string, enum: [active, monitoring, resolved, archived] }
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: OK }
+    post:
+      summary: Create a disaster (admin, contributor)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, description]
+              properties:
+                title: { type: string }
+                description: { type: string }
+                tags: { type: array, items: { type: string } }
+                status: { type: string }
+      responses:
+        "201": { description: Created }
+        "400": { description: Validation error }
+        "403": { description: Not authorized }
+  /disasters/{id}:
+    get:
+      summary: Get a disaster by id
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: OK }
+        "404": { description: Not found }
+    patch:
+      summary: Update a disaster (admin, contributor)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Updated }
+        "403": { description: Not authorized }
+        "404": { description: Not found }
+    delete:
+      summary: Delete a disaster (admin only)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "204": { description: Deleted }
+        "403": { description: Not authorized }
+        "404": { description: Not found }
+  /disasters/{id}/resources:
+    get:
+      summary: Find resources near a location within a radius (km)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: query
+          name: lat
+          required: true
+          schema: { type: number }
+        - in: query
+          name: lng
+          required: true
+          schema: { type: number }
+        - in: query
+          name: radius
+          schema: { type: number, default: 10 }
+      responses:
+        "200": { description: OK }
+        "400": { description: Validation error }
+        "404": { description: Disaster not found }
+  /disasters/{id}/reports:
+    get:
+      summary: Get community reports for a disaster (cached)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: OK }
+        "404": { description: Disaster not found }
+        "503": { description: External service unavailable and no cache }
+  /health:
+    get:
+      summary: Health check for API, Postgres, Redis
+      responses:
+        "200": { description: Healthy }
+        "503": { description: Degraded }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
