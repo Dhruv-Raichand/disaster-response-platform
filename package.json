@@ -1,0 +1,38 @@
+{
+  "name": "disaster-response-platform",
+  "version": "1.0.0",
+  "description": "Disaster Response Coordination Platform - take home assignment",
+  "main": "src/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "test": "jest --runInBand",
+    "db:migrate": "node src/db/migrate.js",
+    "db:seed": "node src/db/seed.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "pg": "^8.12.0",
+    "redis": "^4.7.0",
+    "jsonwebtoken": "^9.0.2",
+    "socket.io": "^4.7.5",
+    "dotenv": "^16.4.5",
+    "uuid": "^9.0.1",
+    "cors": "^2.8.5",
+    "express-async-errors": "^3.1.1",
+    "swagger-ui-express": "^5.0.1",
+    "yamljs": "^0.3.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0",
+    "nodemon": "^3.1.4"
+  },
+  "jest": {
+    "setupFiles": [
+      "./tests/setupEnv.js"
+    ],
+    "testEnvironment": "node"
+  }
+}
