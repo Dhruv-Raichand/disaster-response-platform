@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Disaster Response - Realtime Test Client</title>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; }
+    #log { background: #111; color: #0f0; padding: 12px; height: 300px; overflow-y: auto; font-size: 13px; }
+    .event { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Realtime Event Log</h1>
+  <p>Connects to this server's Socket.IO instance and logs
+     <code>disaster_created</code>, <code>disaster_updated</code>, and
+     <code>disaster_deleted</code> events as they happen. Trigger them by
+     creating/updating/deleting a disaster via the API (e.g. from Swagger at
+     <code>/api-docs</code>) in another tab.</p>
+  <div id="log"></div>
+
+  <script>
+    const log = document.getElementById("log");
+    const socket = io();
+
+    function append(label, payload) {
+      const div = document.createElement("div");
+      div.className = "event";
+      div.textContent = `[${new Date().toLocaleTimeString()}] ${label}: ${JSON.stringify(payload)}`;
+      log.prepend(div);
+    }
+
+    socket.on("connect", () => append("connected", { id: socket.id }));
+    socket.on("disaster_created", (data) => append("disaster_created", data));
+    socket.on("disaster_updated", (data) => append("disaster_updated", data));
+    socket.on("disaster_deleted", (data) => append("disaster_deleted", data));
+  </script>
+</body>
+</html>
