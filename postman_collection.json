@@ -1,0 +1,144 @@
+{
+  "info": {
+    "name": "Disaster Response Coordination Platform",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "adminToken", "value": "" },
+    { "key": "contributorToken", "value": "" },
+    { "key": "disasterId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth - Login as admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('adminToken', json.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"username\": \"admin\"}" },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Auth - Login as contributor",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('contributorToken', json.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"username\": \"contributor\"}" },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Disasters - Create",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('disasterId', json.data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Manhattan Flooding\",\n  \"description\": \"Heavy flooding has affected Manhattan, NYC.\",\n  \"tags\": [\"flood\"]\n}"
+        },
+        "url": "{{baseUrl}}/disasters"
+      }
+    },
+    {
+      "name": "Disasters - List (filter by tag)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/disasters?tag=flood"
+      }
+    },
+    {
+      "name": "Disasters - Get by id",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/disasters/{{disasterId}}"
+      }
+    },
+    {
+      "name": "Disasters - Update",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"monitoring\"\n}" },
+        "url": "{{baseUrl}}/disasters/{{disasterId}}"
+      }
+    },
+    {
+      "name": "Resources - Nearby",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/disasters/{{disasterId}}/resources?lat=40.7831&lng=-73.9712&radius=15"
+      }
+    },
+    {
+      "name": "Reports - Community reports (cached)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/disasters/{{disasterId}}/reports"
+      }
+    },
+    {
+      "name": "Disasters - Delete (contributor, expect 403)",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{contributorToken}}" }],
+        "url": "{{baseUrl}}/disasters/{{disasterId}}"
+      }
+    },
+    {
+      "name": "Disasters - Delete (admin, expect 204)",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/disasters/{{disasterId}}"
+      }
+    },
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    }
+  ]
+}
